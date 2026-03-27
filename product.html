@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <title>Flower Shop - Products</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:#000080; --gold:#FFD700; --red:#e63946;
+      --green:#4CAF50; --white:#fff;
+      --shadow:0 8px 28px rgba(0,0,0,0.18);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Lato',sans-serif;
+      background-image:url("https://png.pngtree.com/background/20230519/original/pngtree-red-flower-hd-wallpaper-picture-image_2650006.jpg");
+      background-size:110% 110%;background-repeat:no-repeat;
+      background-position:center;min-height:100vh;overflow-x:hidden;
+      animation:bgA 25s infinite alternate ease-in-out;
+    }
+    @keyframes bgA{
+      0%{background-size:110% 110%;background-position:center top}
+      50%{background-size:120% 120%;background-position:center center}
+      100%{background-size:110% 110%;background-position:center bottom}
+    }
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;width:100%;background:var(--navy);display:flex;justify-content:space-between;align-items:center;padding:15px 30px;box-shadow:0 4px 16px rgba(0,0,0,0.3);z-index:1000;flex-wrap:wrap}
+    .nav-left{display:flex;align-items:center;gap:10px;font-size:20px;color:var(--gold);font-weight:bold;font-family:'Playfair Display',serif}
+    .nav-center{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+    .nav-center a{color:var(--white);text-decoration:none;font-size:16px;font-weight:600;display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:2px solid transparent;transition:color .3s}
+    .nav-center a:hover,.nav-center a.active{color:var(--gold);border-bottom-color:var(--gold)}
+    .nav-right{display:flex;gap:18px;align-items:center}
+    .nav-right a{font-size:20px;color:var(--white);text-decoration:none;position:relative;transition:color .3s,transform .2s}
+    .nav-right a:hover{color:var(--gold);transform:scale(1.2)}
+    .nav-badge{position:absolute;top:-6px;right:-8px;background:var(--red);color:#fff;font-size:10px;font-weight:800;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--navy);pointer-events:none}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(0,0,0,0.88);color:#fff;padding:12px 26px;border-radius:30px;font-size:14px;font-weight:600;z-index:9999;transition:transform .4s,opacity .4s;opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px}
+    .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+    /* PAGE HEADER */
+    .page-header{margin-top:82px;padding:22px 20px 8px;text-align:center}
+    .page-header h1{font-family:'Playfair Display',serif;font-size:38px;color:#ff9900;text-shadow:0 2px 12px rgba(0,0,0,0.45);animation:fdwn .8s ease both}
+    .page-header h2{font-size:15px;color:#fff;font-weight:300;letter-spacing:2px;text-transform:uppercase;margin-top:5px;text-shadow:0 1px 6px rgba(0,0,0,0.5)}
+    @keyframes fdwn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ══ CATEGORY VIEW ══ */
+    #cat-view{padding:20px 28px 70px;max-width:1100px;margin:0 auto}
+
+    .sec-title{font-family:'Playfair Display',serif;font-size:22px;color:#fff;text-align:center;margin-bottom:26px;text-shadow:0 2px 10px rgba(0,0,0,0.5);letter-spacing:1px}
+
+    .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+
+    .cat-card{border-radius:20px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .35s,box-shadow .35s;animation:rise .55s ease both;background:#fff}
+    .cat-card:hover{transform:translateY(-10px) scale(1.03);box-shadow:0 24px 52px rgba(0,0,0,0.32)}
+    @keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+    .cat-thumb{position:relative;height:200px;overflow:hidden}
+    .cat-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+    .cat-card:hover .cat-thumb img{transform:scale(1.13)}
+    .cat-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.02) 25%,rgba(0,0,100,0.75))}
+    .cat-overlay-text{position:absolute;bottom:0;left:0;right:0;padding:16px 18px}
+    .cat-overlay-text h3{font-family:'Playfair Display',serif;font-size:19px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,0.6);margin-bottom:3px}
+    .cat-overlay-text p{font-size:11.5px;color:rgba(255,255,255,0.85);line-height:1.4}
+
+    .cat-footer{background:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center}
+    .flower-count{font-size:13px;font-weight:700;color:var(--navy)}
+    .flower-count span{color:var(--red);font-size:17px}
+    .btn-open{background:linear-gradient(135deg,var(--navy),#0000b8);color:#fff;border:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:transform .2s,background .3s}
+    .btn-open:hover{transform:scale(1.07)}
+
+    /* ══ PRODUCT VIEW ══ */
+    #prod-view{display:none;padding:0 28px 70px;max-width:1100px;margin:0 auto}
+
+    .back-bar{display:flex;align-items:center;gap:16px;padding:16px 0 14px;flex-wrap:wrap}
+    .btn-back{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,128,0.75);backdrop-filter:blur(6px);color:#fff;border:1px solid rgba(255,215,0,0.4);padding:9px 20px;border-radius:25px;font-size:14px;font-weight:700;cursor:pointer;transition:background .3s,transform .2s}
+    .btn-back:hover{background:rgba(0,0,128,.98);transform:translateX(-4px)}
+    .prod-title{font-family:'Playfair Display',serif;font-size:26px;color:#ff9900;text-shadow:0 2px 10px rgba(0,0,0,0.4)}
+
+    /* filter */
+    .filter-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+    .s-box{flex:1;min-width:180px;position:relative}
+    .s-box input{width:100%;padding:10px 16px 10px 40px;border-radius:25px;border:none;background:rgba(255,255,255,0.93);font-size:14px;font-family:'Lato',sans-serif;outline:none;box-shadow:0 3px 10px rgba(0,0,0,0.14)}
+    .s-box i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#888;font-size:14px}
+    .sort-sel{padding:10px 14px;border-radius:25px;border:none;background:rgba(255,255,255,0.93);font-size:13px;font-family:'Lato',sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.14);outline:none}
+    .res-count{color:#fff;font-size:12px;font-weight:700;background:rgba(0,0,128,0.68);padding:7px 15px;border-radius:18px;backdrop-filter:blur(4px);white-space:nowrap}
+
+    /* product grid */
+    .prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+
+    .p-card{background:rgba(255,255,255,0.95);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:transform .3s,box-shadow .3s;position:relative;animation:rise .5s ease forwards;opacity:0}
+    .p-card:hover{transform:translateY(-8px) scale(1.025);box-shadow:0 20px 44px rgba(0,0,0,0.24)}
+
+    .p-img-wrap{position:relative;overflow:hidden;height:170px}
+    .p-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+    .p-card:hover .p-img-wrap img{transform:scale(1.1)}
+
+    .p-info{padding:11px 13px 13px}
+    .p-info h3{font-family:'Playfair Display',serif;font-size:13px;color:#222;line-height:1.35;margin-bottom:6px;min-height:34px}
+
+    .price-row{display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:9px;flex-wrap:wrap}
+    .old-p{text-decoration:line-through;color:#aaa;font-size:11px}
+    .new-p{font-weight:700;color:var(--navy);font-size:15px}
+    .disc{background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:10px}
+
+    .card-btns{display:flex;gap:5px;justify-content:center}
+    .btn-c{background:linear-gradient(135deg,var(--green),#2e7d32);color:#fff;border:none;padding:7px 12px;border-radius:18px;cursor:pointer;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;transition:transform .2s,background .3s;box-shadow:0 2px 8px rgba(76,175,80,0.35)}
+    .btn-c:hover{transform:scale(1.08);background:linear-gradient(135deg,#45a049,#1b5e20)}
+    .btn-c.in-cart{background:linear-gradient(135deg,#777,#444);box-shadow:none;cursor:default}
+
+    .wl-btn{background:none;border:none;cursor:pointer;position:absolute;top:8px;right:8px;font-size:18px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.5);transition:color .3s,transform .2s;z-index:2}
+    .wl-btn:hover{transform:scale(1.3);color:#ffcccc}
+    .wl-btn.active{color:var(--red);text-shadow:none;animation:hpop .3s ease}
+    @keyframes hpop{0%{transform:scale(1)}50%{transform:scale(1.5)}100%{transform:scale(1)}}
+
+    .badge-lbl{position:absolute;top:8px;left:8px;font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px;text-transform:uppercase;z-index:2}
+    .bl-fresh{background:var(--gold);color:var(--navy)}
+    .bl-sale{background:var(--red);color:#fff}
+    .bl-new{background:#00aa55;color:#fff}
+    .bl-hot{background:#ff6600;color:#fff}
+    .bl-popular{background:#9b59b6;color:#fff}
+
+    /* no results */
+    .no-res{text-align:center;padding:50px 20px;color:#fff;display:none}
+    .no-res i{font-size:60px;color:rgba(255,255,255,0.3);margin-bottom:16px;display:block}
+    .no-res h3{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:6px}
+
+    /* responsive */
+    @media(max-width:1024px){.prod-grid{grid-template-columns:repeat(3,1fr)}.cat-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:768px){
+      nav{flex-direction:column;align-items:flex-start;padding:12px 16px;gap:8px}
+      .nav-center{gap:12px;justify-content:flex-start;width:100%}
+      .nav-right{position:absolute;top:14px;right:16px}
+      .cat-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+      .prod-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+      #cat-view,#prod-view{padding:10px 14px 50px}
+      .prod-title{font-size:20px}
+    }
+    @media(max-width:480px){
+      .cat-grid{grid-template-columns:1fr 1fr;gap:10px}
+      .cat-thumb{height:150px}
+      .prod-grid{grid-template-columns:1fr 1fr;gap:10px}
+      .p-img-wrap{height:140px}
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"><i class="fas fa-check" id="t-icon"></i><span id="t-msg"></span></div>
+
+<nav>
+  <div class="nav-left"><i class="fas fa-spa"></i> Flowers</div>
+  <div class="nav-center">
+    <a href="Home.html"><i class="fas fa-home"></i> Home</a>
+    <a href="about.html"><i class="fas fa-info-circle"></i> About</a>
+    <a href="product.html" class="active"><i class="fas fa-leaf"></i> Products</a>
+    <a href="contacts.html"><i class="fas fa-address-book"></i> Contacts</a>
+    <a href="review.html"><i class="fas fa-star"></i> Review</a>
+  </div>
+  <div class="nav-right">
+    <a href="cart.html" onclick="window.location.href='cart.html';return false;" title="Cart">
+      <i class="fas fa-shopping-cart"></i><span class="nav-badge" id="cart-badge">0</span>
+    </a>
+    <a href="wishlist.html" onclick="window.location.href='wishlist.html';return false;" title="Wishlist">
+      <i class="fas fa-heart"></i><span class="nav-badge" id="wish-badge">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>🌸 Flower Shop</h1>
+  <h2 id="page-sub">Choose a collection</h2>
+</div>
+
+<!-- CATEGORY VIEW -->
+<div id="cat-view">
+  <p class="sec-title">🌺 Our Flower Collections</p>
+  <div class="cat-grid" id="cat-grid"></div>
+</div>
+
+<!-- PRODUCT VIEW -->
+<div id="prod-view">
+  <div class="back-bar">
+    <button class="btn-back" onclick="showCats()"><i class="fas fa-arrow-left"></i> All Collections</button>
+    <span class="prod-title" id="prod-title"></span>
+  </div>
+  <div class="filter-row">
+    <div class="s-box"><i class="fas fa-search"></i>
+      <input type="text" id="s-in" placeholder="Search flowers..." oninput="applyFilter()">
+    </div>
+    <select class="sort-sel" id="s-sort" onchange="applyFilter()">
+      <option value="def">Sort: Default</option>
+      <option value="pl">Price: Low → High</option>
+      <option value="ph">Price: High → Low</option>
+      <option value="az">Name: A–Z</option>
+    </select>
+    <span class="res-count" id="res-cnt">20 flowers</span>
+  </div>
+  <div class="prod-grid" id="prod-grid"></div>
+  <div class="no-res" id="no-res">
+    <i class="fas fa-search"></i>
+    <h3>No flowers found</h3>
+    <p style="color:rgba(255,255,255,0.7);margin-top:6px">Try a different search term</p>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  ALL FLOWER IMAGES — real bouquet/arrangement photos
+// ═══════════════════════════════════════════════════
+
+const CATS = [
+
+  /* ─── 1. BIRTHDAY FLOWERS ─── */
+  {
+    id:'birthday',
+    name:'Birthday Flowers',
+    icon:'🎂',
+    desc:'Bright joyful bouquets to make every birthday magical',
+    thumb:'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=600&q=80',
+    flowers:[
+      {name:'Rainbow Rose Bouquet',           price:18, old:24, disc:25, badge:'fresh',
+       img:'https://th.bing.com/th/id/R.9904c93ca031808133f7a24606f831e2?rik=L2B0RuNR6xSkIQ&pid=ImgRaw&r=0'},
+      {name:'Happy Sunflower Basket',         price:15, old:20, disc:25, badge:'popular',
+       img:'https://tse2.mm.bing.net/th/id/OIP.10h1ijjfm4xCMemAfR18XAHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Festive Gerbera Mix',            price:12, old:null,disc:0, badge:'new',
+       img:'https://imgcdn.floweraura.com/birthday-blossoms-in-soft-hues-9757800fl-A_0.jpg'},
+      {name:'Celebration Tulip Vase',         price:22, old:28, disc:21, badge:'hot',
+       img:'https://wallpapercave.com/wp/wp11375963.jpg'},
+      {name:'Colorful Daisy Posy',            price:10, old:null,disc:0, badge:'fresh',
+       img:'https://wallpapercave.com/wp/wp3076390.jpg'},
+      {name:'Birthday Pink Peonies',          price:28, old:35, disc:20, badge:'popular',
+       img:'https://gardeningstepbystep.com/wp-content/uploads/2024/06/15-dahlia-flower-arrangements-MJ.webp'},
+      {name:'Bright Carnation Bunch',         price:9,  old:12, disc:25, badge:null,
+       img:'https://images.squarespace-cdn.com/content/v1/61ca16ed1066f17ff89c9945/a38ae42e-6df9-48d4-9aad-9cedaa4db9bb/20230705_121336.jpg'},
+      {name:'Sparkle Snapdragon Vase',        price:14, old:null,disc:0, badge:'new',
+       img:'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=400&q=80'},
+      {name:'Party Chrysanthemum Box',        price:17, old:22, disc:22, badge:null,
+       img:'https://tse4.mm.bing.net/th/id/OIP.ZEQsLSZFDot1b5M1HHtKSgHaKu?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Joyful Alstroemeria Set',        price:13, old:null,disc:0, badge:'fresh',
+       img:'https://i.pinimg.com/736x/99/2c/60/992c6043674a1fe0debfa3612430298e--stargazer-lily-bouquet-white-rose-bouquet.jpg'},
+      {name:'Cheery Freesia Bouquet',         price:16, old:20, disc:20, badge:null,
+       img:'https://www.petalrepublic.com/wp-content/uploads/2025/03/Freesia-Wedding-Bouquet-Ideas-1024x683.jpg'},
+      {name:'Vibrant Lisianthus Wrap',        price:19, old:25, disc:24, badge:'hot',
+       img:'https://th.bing.com/th/id/OIP.pDhR4MCvXtvfTQUYrAQJ9QAAAA?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Zinnia Garden Bundle',           price:11, old:null,disc:0, badge:null,
+       img:'https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=400&q=80'},
+      {name:'Marigold Celebration Wreath',    price:14, old:18, disc:22, badge:'fresh',
+       img:'https://tse3.mm.bing.net/th/id/OIP.RzXBau_C7jgL5nC0jqZg3QHaHa?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Ranunculus Rainbow Box',         price:24, old:30, disc:20, badge:'popular',
+       img:'https://images.unsplash.com/photo-1455582916367-25f75bfc6710?w=400&q=80'},
+      {name:'Sweet Pea Party Posy',           price:12, old:null,disc:0, badge:'new',
+       img:'https://i.pinimg.com/736x/3e/3d/de/3e3ddee83c0a6981bc65f5dd7bd31e63.jpg'},
+      {name:'Lavender Bloom Vase',            price:20, old:25, disc:20, badge:null,
+       img:'https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=400&q=80'},
+      {name:'Dahlia Dream Birthday Set',      price:26, old:33, disc:21, badge:'popular',
+       img:'https://i.pinimg.com/originals/cb/56/14/cb56142ff31eb6bd19cf6804417b51ed.jpg'},
+      {name:'Bright Statice Bouquet',         price:9,  old:null,disc:0, badge:'new',
+       img:'https://flowercraft.shop/wp-content/uploads/2024/04/57-BS-Rose-and-Lily-flower-craft-barrow.jpg'},
+      {name:'Poppy Fiesta Bundle',            price:16, old:20, disc:20, badge:'hot',
+       img:'https://hips.hearstapps.com/clv.h-cdn.co/assets/16/22/768x1024/gettyimages-593456881.jpg?resize=768:*'},
+    ]
+  },
+
+  /* ─── 2. ANNIVERSARY ─── */
+  {
+    id:'anniversary',
+    name:'Anniversary',
+    icon:'💍',
+    desc:'Timeless romantic arrangements for your precious milestones',
+    thumb:'https://tse4.mm.bing.net/th/id/OIP.OZQabirb2xTLbVbJ9eOpQgHaFu?rs=1&pid=ImgDetMain&o=7&rm=3',
+    flowers:[
+      {name:'Eternal Red Rose Bouquet',       price:35, old:45, disc:22, badge:'popular',
+       img:'https://i.pinimg.com/originals/5e/6b/b5/5e6bb5892ab678697ec5c13c46908974.jpg'},
+      {name:'Forever White Lily Vase',        price:28, old:36, disc:22, badge:'fresh',
+       img:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400&q=80'},
+      {name:'Romance Orchid Box',             price:42, old:55, disc:23, badge:'hot',
+       img:'https://www.fnp.ae/images/pr/x/v20240529160534/personalised-rose-anniversary-bouquet_2.jpg'},
+      {name:'Timeless Pink Peony Wrap',       price:38, old:48, disc:20, badge:'popular',
+       img:'https://tse2.mm.bing.net/th/id/OIP.KI6h9zGub-OnaZBCLNWQ5wHaHa?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Beloved Gardenia Posy',          price:25, old:32, disc:21, badge:'fresh',
+       img:'https://www.decorordesign.com/wp-content/uploads/2017/11/Anniversary-Flower-Bouquets-1-1024x1024.jpg'},
+      {name:'Cherished Calla Lily Set',       price:33, old:42, disc:21, badge:null,
+       img:'https://tse2.mm.bing.net/th/id/OIP.PLiHOyg_qtIFDA3NagqbBgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Golden Anniversary Rose Box',    price:50, old:65, disc:23, badge:'hot',
+       img:'https://images.unsplash.com/photo-1455582916367-25f75bfc6710?w=400&q=80'},
+      {name:'Silver Stephanotis Bouquet',     price:30, old:38, disc:21, badge:'popular',
+       img:'https://tse3.mm.bing.net/th/id/OIP.-FjWK-BtfiYi0komWrXWHQHaJ4?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Pearl Magnolia Arrangement',     price:36, old:46, disc:21, badge:null,
+       img:'https://tse2.mm.bing.net/th/id/OIP.N-2WStoDeh73WW8qtn2tAAHaEo?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Ruby Red Dahlia Vase',           price:32, old:40, disc:20, badge:'fresh',
+       img:'https://th.bing.com/th/id/R.a83d52ab0a96119a2747cb0c63d9acf3?rik=3eXhUNLiComLrQ&pid=ImgRaw&r=0'},
+      {name:'Devoted Camellia Bundle',        price:28, old:null,disc:0, badge:null,
+       img:'https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=400&q=80'},
+      {name:'Tender Hydrangea Basket',        price:24, old:30, disc:20, badge:'new',
+       img:'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=400&q=80'},
+      {name:'Classic Anemone Bouquet',        price:22, old:28, disc:21, badge:null,
+       img:'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=400&q=80'},
+      {name:'Enduring Tulip Romance Box',     price:26, old:33, disc:21, badge:'popular',
+       img:'https://tse3.mm.bing.net/th/id/OIP.-oTARZ43qkwV5nP3ksjNvAHaFc?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Adored Lavender Vase',           price:20, old:null,disc:0, badge:'fresh',
+       img:'https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=400&q=80'},
+      {name:'Romantic Ranunculus Vase',       price:27, old:34, disc:20, badge:null,
+       img:'https://tse3.mm.bing.net/th/id/OIP.BBaPsnf5plX8WMofcpGctwHaJQ?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Heartfelt Jasmine Garland',      price:18, old:23, disc:21, badge:'hot',
+       img:'https://tse4.mm.bing.net/th/id/OIP.J1OCTIQX0l5124bKVkCMmAHaGb?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'True Love Wisteria Wrap',        price:34, old:43, disc:20, badge:'popular',
+       img:'https://tse1.mm.bing.net/th/id/OIP.Yqt4sIS5GkEQkMm8d8WRSwHaHa?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Always Forget-Me-Not Posy',      price:15, old:null,disc:0, badge:'new',
+       img:'https://tse1.mm.bing.net/th/id/OIP.wbNORKQSOh6bc-ZxMVcc_wHaGq?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Timeless White Rose Cascade',    price:44, old:56, disc:21, badge:'hot',
+       img:'https://tse2.mm.bing.net/th/id/OIP.sfB87y9nhMVZZqou59Q7AgHaLH?rs=1&pid=ImgDetMain&o=7&rm=3'},
+    ]
+  },
+
+  /* ─── 3. GIFT HAMPERS ─── */
+  {
+    id:'gift-hampers',
+    name:'Gift Hampers',
+    icon:'🎁',
+    desc:'Gorgeous flower hampers paired with sweet surprises',
+    thumb:'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&q=80',
+    flowers:[
+      {name:'Luxury Rose & Chocolate Hamper', price:55, old:70, disc:21, badge:'hot',
+       img:'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&q=80'},
+      {name:'Premium Spa Bloom Set',          price:48, old:62, disc:22, badge:'popular',
+       img:'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=400&q=80'},
+      {name:'Rose & Candle Deluxe Box',       price:42, old:54, disc:22, badge:'fresh',
+       img:'https://images.pexels.com/photos/593655/pexels-photo-593655.jpeg?cs=srgb&dl=pexels-jovana-nesic-593655.jpg&fm=jpg'},
+      {name:'Bloom & Treats Sweet Bundle',    price:38, old:48, disc:20, badge:null,
+       img:'https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=400&q=80'},
+      {name:'Artisan Orchid Gift Basket',     price:46, old:59, disc:21, badge:'popular',
+       img:'https://img.freepik.com/free-photo/beautifully-wrapped-gift-bouquet-roses-blurred-wooden-table_169016-8810.jpg'},
+      {name:'Wellness Flower & Tea Hamper',   price:40, old:51, disc:21, badge:'hot',
+       img:'https://static.vecteezy.com/system/resources/previews/026/178/406/non_2x/front-view-of-a-wellness-background-spa-stones-pink-flowers-towels-ai-generated-photo.jpg'},
+      {name:'Pampering Peony Set',            price:50, old:64, disc:21, badge:null,
+       img:'https://media.istockphoto.com/id/506800180/photo/gift-box-with-a-pink-bow-and-a-roses-bouquet.jpg?b=1&s=170667a&w=0&k=20&c=-CsYh12BOkfsUgVfiKuhSQmj1HdpHfdZq_VRWJJkBv8='},
+      {name:'Surprise Tulip & Candy Hamper',  price:33, old:42, disc:21, badge:'fresh',
+       img:'https://th.bing.com/th/id/OIP.ECZFcc5Ew3OPRpUaY43BgAHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Love Sunflower Hamper',          price:30, old:38, disc:20, badge:null,
+       img:'https://i.pinimg.com/736x/0e/78/83/0e7883086304f8bd26dcd8e4b9f7c9e4.jpg'},
+      {name:'Signature Lily & Honey Box',     price:44, old:56, disc:21, badge:'popular',
+       img:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400&q=80'},
+      {name:'Bespoke Rose & Silk Hamper',     price:60, old:78, disc:23, badge:'hot',
+       img:'https://www.shutterstock.com/image-photo/pink-rose-garden-bishop-castle-260nw-1279391740.jpg'},
+      {name:'Curated Daisy & Cookie Set',     price:28, old:36, disc:22, badge:'new',
+       img:'https://hgtvhome.sndimg.com/content/dam/images/hgtv/fullset/2015/11/10/0/CI_Costa-Farms-Leucanthemum-Darling-DSC_4587.jpg.rend.hgtvcom.1280.853.suffix/1447169937063.jpeg'},
+      {name:'Refined Hydrangea Gift Box',     price:38, old:48, disc:20, badge:null,
+       img:'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=400&q=80'},
+      {name:'Sweet Jasmine & Macaron Set',    price:36, old:46, disc:21, badge:'fresh',
+       img:'https://th.bing.com/th/id/OIP._-U6hjVp2jXiL6HleiVLUAHaFj?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Tulip & Truffle Luxury Hamper',  price:48, old:62, disc:22, badge:'popular',
+       img:'https://images.unsplash.com/photo-1455582916367-25f75bfc6710?w=400&q=80'},
+      {name:'Wildflower & Honey Gift Box',    price:30, old:38, disc:20, badge:'new',
+       img:'https://cdn.shopify.com/s/files/1/0507/3754/5401/files/C5374D_LOL_preset_ftd-mx-tile-wide-mv-new.jpg?v=1721397674&width=1200'},
+      {name:'Tropical Bloom & Fruit Hamper',  price:44, old:56, disc:21, badge:'hot',
+       img:'https://static1.backyardbossimages.com/wordpress/wp-content/uploads/2023/08/shutterstock_1175049076.jpg'},
+      {name:'Blush Rose & Berry Hamper',      price:42, old:54, disc:22, badge:'fresh',
+       img:'https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=400&q=80'},
+      {name:'Sunflower & Brownie Gift Set',   price:32, old:41, disc:21, badge:null,
+       img:'https://tse2.mm.bing.net/th/id/OIP.J1VpnuL_P0tG9wdyZ4CIkQHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Gypsophila Cloud & Gift Box',    price:25, old:32, disc:21, badge:'popular',
+       img:'https://www.abeidecor.com/wp-content/uploads/2022/12/Flower-Box1-1.jpg'},
+    ]
+  },
+
+  /* ─── 4. GRAND GESTURES ─── */
+  {
+    id:'grand-gestures',
+    name:'Grand Gestures',
+    icon:'👑',
+    desc:'Breathtaking oversized luxury arrangements that wow',
+    thumb:'https://tse2.mm.bing.net/th/id/OIP.EjsA2MACEk3h_sr0AscLfQHaFc?rs=1&pid=ImgDetMain&o=7&rm=3',
+    flowers:[
+      {name:'100 Red Roses Luxury Box',       price:120, old:155, disc:22, badge:'hot',
+       img:'https://themillionroses.com/cdn/shop/files/9_cf67e703-33ee-4292-883d-47e9a636cc5d.jpg?v=1706641965&width=1080'},
+      {name:'Giant Sunflower Tower',          price:85,  old:110, disc:22, badge:'popular',
+       img:'https://imgcdn.stablediffusionweb.com/2024/9/12/6f583b6a-d687-4143-aef5-0728c72e89e6.jpg'},
+      {name:'Cascading Orchid Pillar',        price:140, old:180, disc:22, badge:'hot',
+       img:'https://i.pinimg.com/736x/7e/0c/3a/7e0c3a82869a22b877df89ce560b8a76.jpg'},
+      {name:'Majestic Peony Arch',            price:160, old:205, disc:21, badge:null,
+       img:'https://thumbs.dreamstime.com/b/peony-flowers-adorning-wedding-arch-313389825.jpg'},
+      {name:'Royal Rose Floor Vase',          price:95,  old:122, disc:22, badge:'popular',
+       img:'https://images.unsplash.com/photo-1455582916367-25f75bfc6710?w=400&q=80'},
+      {name:'Imperial Lily Statement Arch',   price:175, old:225, disc:22, badge:'hot',
+       img:'https://c8.alamy.com/comp/2ACECR2/crown-imperial-flowers-fritillaria-imperialis-2ACECR2.jpg'},
+      {name:'Grand Dahlia Centerpiece',       price:110, old:140, disc:21, badge:null,
+       img:'https://i.weddingomania.com/2023/07/a-fantastic-dimensional-wedding-centerpiece-of-pink-coral-and-white-dahlias-of-various-kinds-and-lots-of-foliage.jpg'},
+      {name:'Opulent Hydrangea Tower',        price:130, old:168, disc:22, badge:'popular',
+       img:'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=400&q=80'},
+      {name:'Supreme Mixed Bloom Arch',       price:200, old:260, disc:23, badge:'hot',
+       img:'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=400&q=80'},
+      {name:'Colossal Rose & Peony Box',      price:145, old:185, disc:21, badge:'popular',
+       img:'https://cdn.uaeflowers.com/uploads/product/uaeflowers/8478_88_8478.webp'},
+      {name:'Epic Anemone Statement Piece',   price:115, old:148, disc:22, badge:'hot',
+       img:'https://tse1.mm.bing.net/th/id/OIP.LPImIGyXOtY46pohapwwtAAAAA?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Spectacular Calla Lily Tower',   price:150, old:193, disc:22, badge:'popular',
+       img:'https://th.bing.com/th/id/OIP.SZinFgWFKxbD8DbeHayACAHaE7?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Breathtaking Protea Arch',       price:180, old:232, disc:22, badge:'hot',
+       img:'https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=400&q=80'},
+      {name:'Overwhelming Rose Wall',         price:250, old:325, disc:23, badge:null,
+       img:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400&q=80'},
+      {name:'Gold Rose Prestige Arrangement', price:130, old:168, disc:22, badge:'hot',
+       img:'https://pics.craiyon.com/2023-11-30/2ciDermlSFijTQPlA5KofQ.webp'},
+      {name:'Rainbow Rose Giant Box',         price:125, old:161, disc:22, badge:'popular',
+       img:'https://tse4.mm.bing.net/th/id/OIP.E7hcOrY1wmpUsrkHKYR2QgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Dramatic Ranunculus Tower',      price:90,  old:116, disc:22, badge:null,
+       img:'https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=400&q=80'},
+      {name:'Luxury 50 White Roses Box',      price:75,  old:97,  disc:22, badge:'popular',
+       img:'https://cdn.bloomsflora.com/uploads/product/bloomsflora/NOV2025/EleganceWhiteRoseBox-1763732313030.webp'},
+      {name:'Epic Marigold Grand Display',    price:75,  old:97,  disc:22, badge:null,
+       img:'https://tse3.mm.bing.net/th/id/OIP.LF_bFLbnO0RBBzz5mRnrjwHaHZ?rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Supreme Blossom Chandelier',     price:280, old:360, disc:22, badge:'hot',
+       img:'https://tse2.mm.bing.net/th/id/OIP.R5nFJoZ6NQsAT_c0QtVNbgAAAA?rs=1&pid=ImgDetMain&o=7&rm=3'},
+    ]
+  },
+
+  /* ─── 5. EID COLLECTION ─── */
+  {
+    id:'eid',
+    name:'Eid Collection',
+    icon:'🌙',
+    desc:'Elegant fragrant white blooms to celebrate Eid festivities',
+    thumb:'https://www.blacktulipflowers.com/wp-content/uploads/2023/04/01-5.jpg',
+    flowers:[
+      {name:'Eid Mubarak White Rose Bouquet', price:25, old:32, disc:21, badge:'fresh',
+       img:'https://m-i1.fnp.com/images/pr/l/v20250318164048/eid-mubarak-white-bouquet_1.jpg'},
+      {name:'Blessed Jasmine Garland',        price:18, old:23, disc:21, badge:'popular',
+       img:'https://images.unsplash.com/photo-1440330033336-927e5e84ca1c?w=400&q=80'},
+      {name:'Crescent White Lily Box',        price:28, old:36, disc:22, badge:'fresh',
+       img:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400&q=80'},
+      {name:'Golden Moon Tuberose Vase',      price:22, old:28, disc:21, badge:'hot',
+       img:'https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?w=400&q=80'},
+      {name:'Ramadan Orchid Arrangement',     price:35, old:45, disc:22, badge:'popular',
+       img:'https://images.unsplash.com/photo-1491884662610-dfcd28f30cfb?w=400&q=80'},
+      {name:'Noor Pearl Rose Bouquet',        price:30, old:38, disc:21, badge:'fresh',
+       img:'https://images.unsplash.com/photo-1455582916367-25f75bfc6710?w=400&q=80'},
+      {name:'Salam White Gladiolus Vase',     price:24, old:30, disc:20, badge:null,
+       img:'https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=400&q=80'},
+      {name:'Radiant White Tulip Box',        price:26, old:33, disc:21, badge:'hot',
+       img:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80'},
+      {name:'Sacred Gardenia Arrangement',    price:32, old:41, disc:21, badge:null,
+       img:'https://images.unsplash.com/photo-1548586196-aa5803b77379?w=400&q=80'},
+      {name:'Holy White Peony Bouquet',       price:36, old:46, disc:21, badge:'popular',
+       img:'https://th.bing.com/th/id/OIP.YraWD0cjTvWsJPiXqIQGUQHaLH?w=194&h=291&c=7&r=0&o=7&pid=1.7&rm=3'},
+      {name:'Divine Magnolia Eid Box',        price:34, old:43, disc:20, badge:'hot',
+       img:'https://i.pinimg.com/736x/a4/fe/57/a4fe5794f516ae7f343648be6a8ac3ce.jpg'},
+      {name:'Luminous Snow Rose Vase',        price:28, old:36, disc:22, badge:'popular',
+       img:'https://img.freepik.com/premium-photo/dazzling-animation-roses-luminous-vase_153608-19081.jpg'},
+      {name:'Arabian Jasmine Luxury Box',     price:38, old:48, disc:20, badge:'hot',
+       img:'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=400&q=80'},
+      {name:'Crescent & Star Floral Wreath',  price:40, old:51, disc:21, badge:'popular',
+       img:'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=400&q=80'},
+      {name:'Moon White Calla Lily Box',      price:33, old:42, disc:21, badge:'hot',
+       img:'https://cdn11.bigcommerce.com/s-i7i23daso6/images/stencil/original/products/16563/36895/Zantedeschia_Captain_Fresco_0015098__37368.1698221470.jpg'},
+      {name:'Star Light White Rose Cascade',  price:45, old:58, disc:22, badge:null,
+       img:'https://i.pinimg.com/originals/3a/70/ad/3a70ad29bb6a734b2c20182072ed9580.jpg'},
+      {name:'Blessed Bloom Eid Hamper',       price:50, old:64, disc:21, badge:'popular',
+       img:'https://th.bing.com/th/id/OIP.oxxkJhbKgGwE5kHjN8buiQHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'},
+      {name:'Eid Special Orchid Tower',       price:55, old:70, disc:21, badge:'hot',
+       img:'https://balconygardenweb.b-cdn.net/wp-content/uploads/2025/02/orchid-tower-2.jpg'},
+      {name:'Golden Eid Rose & Lily Vase',    price:35, old:45, disc:22, badge:'popular',
+       img:'https://th.bing.com/th/id/R.fde15f11a5a5c77fb3199b7310b8aff7?rik=BBeCc5JMCguy6A&riu=http%3a%2f%2fchocolaparis.qa%2fcdn%2fshop%2ffiles%2fProduct69C.jpg%3fv%3d1742926790&ehk=Le2%2bAJFudIWmzaUrYoulvpvBfxyhIObBTfxHdkKJKrQ%3d&risl=&pid=ImgRaw&r=0'},
+      {name:'Eid Grand White Rose Dome',      price:100,old:130, disc:23, badge:'hot',
+       img:'https://th.bing.com/th/id/OIP.PSVlI6VKTbeBpl5GrRoQRQHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'},
+    ]
+  },
+
+  /* ─── 6. WEDDING FLOWERS ─── */
+  {
+    id:'wedding',
+    name:'Wedding Flowers',
+    icon:'💒',
+    desc:'Dreamy bridal bouquets and elegant ceremony arrangements',
+    thumb:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=80',
+    flowers:[
+      {name:'Ivory Bridal Rose Bouquet',       price:55, old:70, disc:21, badge:'popular',
+       img:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400&q=80'},
+      {name:'White Peony Bridesmaid Bunch',    price:35, old:45, disc:22, badge:'fresh',
+       img:'https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=400&q=80'},
+      {name:'Dreamy Hydrangea Table Centre',   price:45, old:58, disc:22, badge:'hot',
+       img:'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=400&q=80'},
+      {name:'Heavenly Calla Lily Arch',        price:120,old:155, disc:22, badge:null,
+       img:'https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?w=400&q=80'},
+      {name:'Pure White Rose Aisle Decor',     price:80, old:103, disc:22, badge:'popular',
+       img:'https://images.unsplash.com/photo-1455582916367-25f75bfc6710?w=400&q=80'},
+      {name:'Elegant Stephanotis Corsage',     price:22, old:28,  disc:21, badge:null,
+       img:'https://images.unsplash.com/photo-1548586196-aa5803b77379?w=400&q=80'},
+      {name:'Classic Lily of the Valley Posy', price:48, old:62,  disc:22, badge:'hot',
+       img:'https://images.unsplash.com/photo-1490750967868-88df5691cc5a?w=400&q=80'},
+      {name:'Graceful Orchid Reception Arch',  price:150,old:193, disc:22, badge:'popular',
+       img:'https://images.unsplash.com/photo-1491884662610-dfcd28f30cfb?w=400&q=80'},
+      {name:'Sacred White Tulip Vase',         price:30, old:38,  disc:20, badge:null,
+       img:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80'},
+      {name:'Timeless Baby\'s Breath Cascade', price:25, old:32,  disc:21, badge:'popular',
+       img:'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'},
+      {name:'Serene White Ranunculus Box',     price:38, old:48,  disc:20, badge:'hot',
+       img:'https://images.unsplash.com/photo-1440330033336-927e5e84ca1c?w=400&q=80'},
+      {name:'Pristine White Freesia Bouquet',  price:28, old:36,  disc:22, badge:null,
+       img:'https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=400&q=80'},
+      {name:'Beautiful Magnolia Centerpiece',  price:55, old:70,  disc:21, badge:'popular',
+       img:'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&q=80'},
+      {name:'White Lisianthus Bridal Wrap',    price:34, old:43,  disc:20, badge:'hot',
+       img:'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=400&q=80'},
+      {name:'Sweet Jasmine Bridal Garland',    price:20, old:26,  disc:23, badge:'fresh',
+       img:'https://images.unsplash.com/photo-1487530811015-780bac8b0ca0?w=400&q=80'},
+      {name:'Gypsophila Cloud Bridal Bouquet', price:30, old:38,  disc:20, badge:'popular',
+       img:'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&q=80'},
+      {name:'Lily & Rose Wedding Bundle',      price:65, old:84,  disc:22, badge:null,
+       img:'https://images.unsplash.com/photo-1484836781593-50952c6be881?w=400&q=80'},
+      {name:'Blush Peony Bridal Box',          price:60, old:78,  disc:23, badge:'fresh',
+       img:'https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=400&q=80'},
+      {name:'Ivory Dahlia Wedding Cascade',    price:70, old:90,  disc:22, badge:'hot',
+       img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},
+      {name:'Grand Wedding Bloom Package',     price:250,old:325, disc:23, badge:'popular',
+       img:'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=400&q=80'},
+    ]
+  }
+];
+
+// ── STATE ──
+let curCat=null, filtered=[];
+const getWL  = () => JSON.parse(localStorage.getItem('wishlist')||'[]');
+const saveWL = l => localStorage.setItem('wishlist',JSON.stringify(l));
+const getC   = () => JSON.parse(localStorage.getItem('cart')||'[]');
+const saveC  = c => localStorage.setItem('cart',JSON.stringify(c));
+
+function toast(msg,icon='fa-check'){
+  const t=document.getElementById('toast');
+  document.getElementById('t-icon').className='fas '+icon;
+  document.getElementById('t-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+function syncBadges(){
+  document.getElementById('wish-badge').textContent=getWL().length;
+  document.getElementById('cart-badge').textContent=getC().length;
+}
+
+// ── RENDER CATEGORIES ──
+function renderCats(){
+  const g=document.getElementById('cat-grid');
+  g.innerHTML='';
+  CATS.forEach((cat,i)=>{
+    const d=document.createElement('div');
+    d.className='cat-card';
+    d.style.animationDelay=(i*0.1)+'s';
+    d.innerHTML=`
+      <div class="cat-thumb">
+        <img src="${cat.thumb}" alt="${cat.name}" loading="lazy"
+             onerror="this.src='https://images.unsplash.com/photo-1490750967868-88df5691cc5a?w=600&q=80'">
+        <div class="cat-overlay"></div>
+        <div class="cat-overlay-text">
+          <h3>${cat.icon} ${cat.name}</h3>
+          <p>${cat.desc}</p>
+        </div>
+      </div>
+      <div class="cat-footer">
+        <div class="flower-count"><span>20</span> flowers</div>
+        <button class="btn-open"><i class="fas fa-arrow-right"></i> Open</button>
+      </div>`;
+    d.addEventListener('click',()=>openCat(cat));
+    g.appendChild(d);
+  });
+}
+
+// ── OPEN CATEGORY ──
+function openCat(cat){
+  curCat=cat;
+  document.getElementById('prod-title').textContent=`${cat.icon} ${cat.name}`;
+  document.getElementById('page-sub').textContent=cat.name;
+  document.getElementById('s-in').value='';
+  document.getElementById('s-sort').value='def';
+  document.getElementById('cat-view').style.display='none';
+  document.getElementById('prod-view').style.display='block';
+  applyFilter();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showCats(){
+  document.getElementById('prod-view').style.display='none';
+  document.getElementById('cat-view').style.display='block';
+  document.getElementById('page-sub').textContent='Choose a collection';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── FILTER ──
+function applyFilter(){
+  const q=document.getElementById('s-in').value.toLowerCase().trim();
+  const sort=document.getElementById('s-sort').value;
+  let list=curCat.flowers.map((f,i)=>({...f,id:`${curCat.id}-${i+1}`}));
+  if(q) list=list.filter(p=>p.name.toLowerCase().includes(q));
+  if(sort==='pl') list.sort((a,b)=>a.price-b.price);
+  if(sort==='ph') list.sort((a,b)=>b.price-a.price);
+  if(sort==='az') list.sort((a,b)=>a.name.localeCompare(b.name));
+  filtered=list;
+  document.getElementById('res-cnt').textContent=`${filtered.length} flower${filtered.length!==1?'s':''}`;
+  document.getElementById('no-res').style.display=filtered.length===0?'block':'none';
+  renderProducts();
+}
+
+// ── RENDER PRODUCTS ──
+function renderProducts(){
+  const grid=document.getElementById('prod-grid');
+  grid.innerHTML='';
+  const wl=getWL(), cart=getC();
+  filtered.forEach((p,idx)=>{
+    const inW=!!wl.find(x=>x.id===p.id);
+    const inC=!!cart.find(x=>x.id===p.id);
+    const badgeClass={fresh:'bl-fresh',new:'bl-new',hot:'bl-hot',popular:'bl-popular',sale:'bl-sale'}[p.badge]||'bl-fresh';
+    const card=document.createElement('div');
+    card.className='p-card';
+    card.style.animationDelay=(idx*0.04)+'s';
+    card.innerHTML=`
+      ${p.badge?`<span class="badge-lbl ${badgeClass}">${p.badge}</span>`:''}
+      <button class="wl-btn ${inW?'active':''}" title="Wishlist"><i class="fas fa-heart"></i></button>
+      <div class="p-img-wrap">
+        <img src="${p.img}" alt="${p.name}" loading="lazy"
+             onerror="this.src='https://images.unsplash.com/photo-1490750967868-88df5691cc5a?w=400&q=75'">
+      </div>
+      <div class="p-info">
+        <h3>${p.name}</h3>
+        <div class="price-row">
+          ${p.old?`<span class="old-p">$${p.old}</span>`:''}
+          <span class="new-p">$${p.price}</span>
+          ${p.disc?`<span class="disc">${p.disc}% OFF</span>`:''}
+        </div>
+        <div class="card-btns">
+          <button class="btn-c ${inC?'in-cart':''}">
+            <i class="fas ${inC?'fa-check':'fa-cart-plus'}"></i>
+            ${inC?'In Cart':'Add to Cart'}
+          </button>
+        </div>
+      </div>`;
+
+    card.querySelector('.wl-btn').addEventListener('click',e=>{
+      e.stopPropagation();
+      let list=getWL();
+      const btn=card.querySelector('.wl-btn');
+      const ix=list.findIndex(x=>x.id===p.id);
+      if(ix===-1){
+        list.push({id:p.id,name:p.name,price:`$${p.price}`,img:p.img});
+        btn.classList.add('active'); toast('Added to Wishlist!','fa-heart');
+      } else {
+        list.splice(ix,1); btn.classList.remove('active'); toast('Removed from Wishlist','fa-heart-broken');
+      }
+      saveWL(list); syncBadges();
+    });
+
+    card.querySelector('.btn-c').addEventListener('click',e=>{
+      e.stopPropagation();
+      const btn=card.querySelector('.btn-c');
+      if(btn.classList.contains('in-cart')){toast('Already in Cart!','fa-shopping-cart');return;}
+      let c=getC();
+      c.push({id:p.id,name:p.name,price:`$${p.price}`,img:p.img,qty:1});
+      saveC(c);
+      btn.innerHTML='<i class="fas fa-check"></i> In Cart';
+      btn.classList.add('in-cart');
+      toast('Added to Cart!','fa-shopping-cart');
+      syncBadges();
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+renderCats();
+syncBadges();
+</script>
+</body>
+</html>
